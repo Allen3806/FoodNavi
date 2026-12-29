@@ -1,76 +1,145 @@
-# main.py
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from openai import OpenAI
-import os
 from dotenv import load_dotenv
+import os
 
 load_dotenv()
 
-app = FastAPI()
+app = FastAPI(title="FoodNavi API")
 
+# CORS 설정
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-    "http://localhost:8081",
-    "http://127.0.0.1:8081",
-    "https://foodnavi-web.onrender.com",
-],
+        "http://localhost:8081",
+        "http://127.0.0.1:8081",
+        "https://foodnavi-web.onrender.com",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+# Groq AI 연결
 client = OpenAI(
     api_key=os.getenv("GROQ_API_KEY"),
     base_url="https://api.groq.com/openai/v1"
 )
 
+
 class RequestData(BaseModel):
     steps: int
     sleep: float
-    user_preference: str = None  # 선택 사항
+    user_preference: str = None
     language: str = "ko"
 
+
 def call_ai(steps, sleep, user_preference, language):
-    preference_text = f"사용자가 원하는 음식 스타일은 '{user_preference}'입니다." if user_preference else ""
-    
-    prompt = f"""
-사용자의 하루 걸음 수는 {steps}걸음이고
-수면 시간은 {sleep}시간입니다.
-{preference_text}
 
-조건:
-- 음식 이름만 출력
-- 설명 절대 금지
-- 괄호 사용 금지
-- 번호 리스트 형식으로 출력
+    # 언어 설정
+    if language == "en":
+        response_language = "English"
+    else:
+        response_language = "Korean"
 
-답변 언어: {language}
+    # 사용자 취향
+    preference = user_preference.strip() if user_preference else "특별한 선호 없음"
+
+    system_prompt = """
+You are FoodNavi, a thoughtful and friendly food recommendation assistant.
+
+Your job is to recommend practical, varied and enjoyable food options.
+
+Follow these rules:
+
+1. Consider the user's daily steps and sleep hours as general lifestyle context.
+2. Never make medical diagnoses or claim that the user has a nutrient deficiency.
+3. Do not assume that more steps always means more food is needed.
+4. Prioritize the user's stated food preferences.
+5. Recommend a variety of foods rather than repeating similar dishes.
+6. Include a balanced mix of ingredients and food types when appropriate.
+7. Recommend realistic foods that are easy to find or prepare.
+8. Avoid presenting the recommendations as strict dietary rules.
+9. Do not focus on weight loss, calorie restriction or body shape.
+10. Give a short, specific reason for each recommendation.
+
+The recommendations should feel personal and useful,
+not like a generic list copied from a food database.
 """
+
+    user_prompt = f"""
+Please recommend 5 food options based on the following information.
+
+[User information]
+- Daily steps: {steps}
+- Sleep duration: {sleep} hours
+- Food preference: {preference}
+
+[Requirements]
+- Respond in {response_language}.
+- Recommend exactly 5 different foods or dishes.
+- Make the recommendations diverse.
+- Prioritize the user's food preference.
+- Briefly explain why each food is a suitable option.
+- Avoid repeating the same main ingredient.
+- Do not invent health conditions or nutritional deficiencies.
+- Use natural and friendly language.
+
+[Output format]
+
+1. Food name
+   Recommendation reason
+
+2. Food name
+   Recommendation reason
+
+Continue until 5 recommendations are provided.
+"""
+
     try:
         response = client.chat.completions.create(
-    model="openai/gpt-oss-20b",
-    messages=[
-        {
-            "role": "system",
-            "content": "너는 건강한 식생활을 돕는 AI 식단 추천 도우미다."
-        },
-        {
-            "role": "user",
-            "content": prompt
-        }
-    ],
-    temperature=0.1
-)
-        return response.choices[0].message.content
+            model="openai/gpt-oss-20b",
+            messages=[
+                {
+                    "role": "system",
+                    "content": system_prompt
+                },
+                {
+                    "role": "user",
+                    "content": user_prompt
+                }
+            ],
+            temperature=0.7,
+            max_tokens=1000
+        )
+
+        return response.choices[0].message.content.strip()
+
     except Exception as e:
-        return f"AI 호출 중 오류가 발생했습니다: {str(e)}"
+        print(f"AI Error: {e}")
+        return "AI 추천을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."
+
 
 @app.post("/recommend")
 def recommend(data: RequestData):
-    result = call_ai(data.steps, data.sleep, data.user_preference, data.language)
+
+    result = call_ai(
+        data.steps,
+        data.sleep,
+        data.user_preference,
+        data.language
+    )
+
     return {
         "recommended_text": result
+    }
+
+
+@app.get("/")
+def home():
+    return {
+        "message": "FoodNavi API is running!"
     }
