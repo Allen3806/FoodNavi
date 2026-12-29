@@ -92,25 +92,42 @@ export default function HomeScreen() {
   const text = t[language];
 
   const recommendations = result
-  .split(/(?=\s*[1-5]\s*[.)]\s*)/)
+  .trim()
+  .split(/\n\s*\n/)
   .map((item) => {
-    const cleaned = item.replace(/^\s*[1-5]\s*[.)]\s*/, "").trim();
+    const cleaned = item
+      .replace(/^\s*[1-5]\s*[.)]\s*/, "")
+      .trim();
 
     if (!cleaned) return null;
 
-    const parts = cleaned.split(/추천 이유:|Recommendation reason:/i);
+    const parts = cleaned.split(
+      /추천 이유:|Recommendation reason:/i
+    );
+
     const heading = parts[0].trim();
     const reason = parts.slice(1).join("").trim();
 
-    const [name, category] = heading.split("|").map((v) => v.trim());
+    const [name, category] = heading
+      .split("|")
+      .map((v) => v.trim());
 
     return {
       name,
-      category: category || (language === "ko" ? "추천 메뉴" : "Recommended"),
+      category: category || (
+        language === "ko" ? "추천 메뉴" : "Recommended"
+      ),
       reason: reason || heading,
     };
   })
-  .filter((item): item is { name: string; category: string; reason: string } => item !== null);
+  .filter(
+    (item): item is {
+      name: string;
+      category: string;
+      reason: string;
+    } => item !== null
+  )
+  .slice(0, 5);
 
   // ======================================
   // 4. AI 추천 요청
