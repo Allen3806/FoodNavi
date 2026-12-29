@@ -38,88 +38,64 @@ class RequestData(BaseModel):
     language: str = "ko"
 
 
+
 def call_ai(steps, sleep, user_preference, language):
-
-    # 언어 설정
-    if language == "en":
-        response_language = "English"
-    else:
-        response_language = "Korean"
-
-    # 사용자 취향
+    response_language = "English" if language == "en" else "Korean"
     preference = user_preference.strip() if user_preference else "특별한 선호 없음"
 
-    system_prompt = """
-You are FoodNavi, a thoughtful and friendly food recommendation assistant.
+    system_prompt = f"""
+You are FoodNavi, a friendly AI food recommendation assistant.
 
-Your job is to recommend practical, varied and enjoyable food options.
+Your task is to recommend practical and appealing meals.
 
 Follow these rules:
+1. Recommend exactly 5 different dishes.
+2. Prioritize the user's food preference.
+3. Avoid recommending dishes that are too similar.
+4. When the user has no specific preference, provide variety across cuisines.
+5. Consider different main ingredients and cooking styles.
+6. Give each dish a specific reason based on its ingredients,
+   flavor, texture, or preparation style.
+7. Use steps and sleep duration only as light lifestyle context.
+8. Never diagnose health conditions or claim that the user
+   has a nutritional deficiency.
+9. Do not make unsupported medical or health benefit claims.
+10. Do not recommend weight-loss diets or restrictive meals.
+11. Keep the explanations concise and easy to understand.
+12. Respond entirely in {response_language}.
 
-1. Consider the user's daily steps and sleep hours as general lifestyle context.
-2. Never make medical diagnoses or claim that the user has a nutrient deficiency.
-3. Do not assume that more steps always means more food is needed.
-4. Prioritize the user's stated food preferences.
-5. Recommend a variety of foods rather than repeating similar dishes.
-6. Include a balanced mix of ingredients and food types when appropriate.
-7. Recommend realistic foods that are easy to find or prepare.
-8. Avoid presenting the recommendations as strict dietary rules.
-9. Do not focus on weight loss, calorie restriction or body shape.
-10. Give a short, specific reason for each recommendation.
+Output format:
+1. Dish name | Category
+   Recommendation reason: One or two concise sentences.
 
-The recommendations should feel personal and useful,
-not like a generic list copied from a food database.
+Repeat this format until there are exactly 5 recommendations.
+Do not add an introduction or conclusion.
+Do not use Markdown bold formatting.
 """
 
     user_prompt = f"""
-Please recommend 5 food options based on the following information.
+Please recommend 5 meals using the following information.
 
-[User information]
-- Daily steps: {steps}
-- Sleep duration: {sleep} hours
-- Food preference: {preference}
+Daily steps: {steps}
+Sleep duration: {sleep} hours
+Food preference: {preference}
 
-[Requirements]
-- Respond in {response_language}.
-- Recommend exactly 5 different foods or dishes.
-- Make the recommendations diverse.
-- Prioritize the user's food preference.
-- Briefly explain why each food is a suitable option.
-- Avoid repeating the same main ingredient.
-- Do not invent health conditions or nutritional deficiencies.
-- Use natural and friendly language.
-
-[Output format]
-
-1. Food name
-   Recommendation reason
-
-2. Food name
-   Recommendation reason
-
-Continue until 5 recommendations are provided.
+Make the recommendations varied, specific, and practical.
+The food preference should have priority over lifestyle information.
 """
 
     try:
         response = client.chat.completions.create(
             model="openai/gpt-oss-20b",
             messages=[
-                {
-                    "role": "system",
-                    "content": system_prompt
-                },
-                {
-                    "role": "user",
-                    "content": user_prompt
-                }
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt}
             ],
             temperature=0.7,
             max_tokens=1000
         )
 
         result = response.choices[0].message.content.strip()
-
-        # 마크다운 강조 표시 제거
         result = re.sub(r"\*\*(.*?)\*\*", r"\1", result)
         result = re.sub(r"\*(.*?)\*", r"\1", result)
 
@@ -128,6 +104,7 @@ Continue until 5 recommendations are provided.
     except Exception as e:
         print(f"AI Error: {e}")
         return "AI 추천을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."
+
 
 
 @app.post("/recommend")
