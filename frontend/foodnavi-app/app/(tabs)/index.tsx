@@ -91,6 +91,26 @@ export default function HomeScreen() {
 
   const text = t[language];
 
+  const recommendations = result
+  .split(/(?=\s*[1-5]\s*[.)]\s*)/)
+  .map((item) => {
+    const cleaned = item.replace(/^\s*[1-5]\s*[.)]\s*/, "").trim();
+
+    if (!cleaned) return null;
+
+    const parts = cleaned.split(/추천 이유:|Recommendation reason:/i);
+    const heading = parts[0].trim();
+    const reason = parts.slice(1).join("").trim();
+
+    const [name, category] = heading.split("|").map((v) => v.trim());
+
+    return {
+      name,
+      category: category || (language === "ko" ? "추천 메뉴" : "Recommended"),
+      reason: reason || heading,
+    };
+  })
+  .filter((item): item is { name: string; category: string; reason: string } => item !== null);
 
   // ======================================
   // 4. AI 추천 요청
@@ -402,11 +422,37 @@ export default function HomeScreen() {
 
           {result !== "" ? (
 
-            <Text style={styles.resultText}>
-              {result}
+  <View style={styles.recommendationList}>
+    {recommendations.map((item, index) => (
+
+      <View key={index} style={styles.foodItem}>
+
+        <View style={styles.foodItemHeader}>
+          <Text style={styles.foodNumber}>
+            0{index + 1}
+          </Text>
+
+          <View style={styles.foodInfo}>
+            <Text style={styles.foodName}>
+              {item.name}
             </Text>
 
-          ) : (
+            <Text style={styles.foodCategory}>
+              {item.category}
+            </Text>
+          </View>
+        </View>
+
+        <Text style={styles.foodReason}>
+          {item.reason}
+        </Text>
+
+      </View>
+
+    ))}
+  </View>
+
+) : (
 
             !loading && (
 
@@ -702,4 +748,50 @@ const styles = StyleSheet.create({
     marginTop: 30,
   },
 
+  recommendationList: {
+  gap: 12,
+},
+
+foodItem: {
+  backgroundColor: "#F8FAF8",
+  borderWidth: 1,
+  borderColor: "#E6ECE7",
+  borderRadius: 15,
+  padding: 16,
+},
+
+foodItemHeader: {
+  flexDirection: "row",
+  alignItems: "center",
+  marginBottom: 10,
+},
+
+foodNumber: {
+  fontSize: 17,
+  fontWeight: "800",
+  color: "#8AA999",
+  marginRight: 13,
+},
+
+foodInfo: {
+  flex: 1,
+},
+
+foodName: {
+  fontSize: 16,
+  fontWeight: "700",
+  color: "#294B38",
+},
+
+foodCategory: {
+  fontSize: 11,
+  color: "#718579",
+  marginTop: 4,
+},
+
+foodReason: {
+  fontSize: 13,
+  color: "#59675D",
+  lineHeight: 21,
+},
 });
