@@ -16,19 +16,14 @@ import {
 // 1. 서버 주소
 // ========================================
 
-// PC 브라우저에서 테스트할 때
-const BACKEND_URL = "https://foodnavi-c3qa.onrender.com/recommend";
-
-// 스마트폰에서 테스트할 때는 위 주소 대신 아래 주소 사용
-// const BACKEND_URL = "http://192.168.2.113:8000/recommend";
-
+const BACKEND_URL =
+  "https://foodnavi-c3qa.onrender.com/recommend";
 
 // ========================================
 // 2. 메인 화면
 // ========================================
 
 export default function HomeScreen() {
-
   const [steps, setSteps] = useState("");
   const [sleep, setSleep] = useState("");
   const [pref, setPref] = useState("");
@@ -91,57 +86,17 @@ export default function HomeScreen() {
 
   const text = t[language];
 
-  const recommendations = result
-  .trim()
-  .split(/\n\s*\n/)
-  .map((item) => {
-    const cleaned = item
-      .replace(/^\s*[1-5]\s*[.)]\s*/, "")
-      .trim();
-
-    if (!cleaned) return null;
-
-    const parts = cleaned.split(
-      /추천 이유:|Recommendation reason:/i
-    );
-
-    const heading = parts[0].trim();
-    const reason = parts.slice(1).join("").trim();
-
-    const [name, category] = heading
-      .split("|")
-      .map((v) => v.trim());
-
-    return {
-      name,
-      category: category || (
-        language === "ko" ? "추천 메뉴" : "Recommended"
-      ),
-      reason: reason || heading,
-    };
-  })
-  .filter(
-    (item): item is {
-      name: string;
-      category: string;
-      reason: string;
-    } => item !== null
-  )
-  .slice(0, 5);
-
   // ======================================
   // 4. AI 추천 요청
   // ======================================
 
   const recommendFood = async () => {
-
     setError("");
     setResult("");
 
     const stepValue = Number(steps);
     const sleepValue = Number(sleep);
 
-    // 입력값 검사
     if (
       steps.trim() === "" ||
       sleep.trim() === "" ||
@@ -165,7 +120,6 @@ export default function HomeScreen() {
     setLoading(true);
 
     try {
-
       const payload = {
         steps: stepValue,
         sleep: sleepValue,
@@ -175,11 +129,9 @@ export default function HomeScreen() {
 
       const response = await fetch(BACKEND_URL, {
         method: "POST",
-
         headers: {
           "Content-Type": "application/json",
         },
-
         body: JSON.stringify(payload),
       });
 
@@ -196,30 +148,23 @@ export default function HomeScreen() {
       setResult(data.recommended_text);
 
     } catch (err) {
-
       console.error("FoodNavi API Error:", err);
-
       setError(text.serverError);
 
     } finally {
-
       setLoading(false);
-
     }
   };
-
 
   // ======================================
   // 5. 화면 구성
   // ======================================
 
   return (
-
     <KeyboardAvoidingView
       style={styles.screen}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-
       <ScrollView
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled"
@@ -229,26 +174,20 @@ export default function HomeScreen() {
         {/* 로고 및 제목 */}
 
         <View style={styles.header}>
-
           <View style={styles.logo}>
             <Text style={styles.logoText}>F</Text>
           </View>
 
-          <Text style={styles.title}>
-            FoodNavi
-          </Text>
+          <Text style={styles.title}>FoodNavi</Text>
 
           <Text style={styles.subtitle}>
             {text.subtitle}
           </Text>
-
         </View>
-
 
         {/* 언어 선택 */}
 
         <View style={styles.languageContainer}>
-
           <TouchableOpacity
             style={[
               styles.languageButton,
@@ -282,23 +221,18 @@ export default function HomeScreen() {
               English
             </Text>
           </TouchableOpacity>
-
         </View>
-
 
         {/* 입력 영역 */}
 
         <View style={styles.section}>
-
           <Text style={styles.sectionTitle}>
             {text.intro}
           </Text>
 
-
           {/* 걸음 수 */}
 
           <View style={styles.inputGroup}>
-
             <Text style={styles.label}>
               {text.steps}
             </Text>
@@ -311,14 +245,11 @@ export default function HomeScreen() {
               value={steps}
               onChangeText={setSteps}
             />
-
           </View>
-
 
           {/* 수면 시간 */}
 
           <View style={styles.inputGroup}>
-
             <Text style={styles.label}>
               {text.sleep}
             </Text>
@@ -331,16 +262,12 @@ export default function HomeScreen() {
               value={sleep}
               onChangeText={setSleep}
             />
-
           </View>
-
 
           {/* 음식 취향 */}
 
           <View style={styles.inputGroup}>
-
             <View style={styles.labelRow}>
-
               <Text style={styles.label}>
                 {text.preference}
               </Text>
@@ -348,7 +275,6 @@ export default function HomeScreen() {
               <Text style={styles.optional}>
                 {text.optional}
               </Text>
-
             </View>
 
             <TextInput
@@ -358,11 +284,8 @@ export default function HomeScreen() {
               value={pref}
               onChangeText={setPref}
             />
-
           </View>
-
         </View>
-
 
         {/* 추천 버튼 */}
 
@@ -375,51 +298,35 @@ export default function HomeScreen() {
           disabled={loading}
           activeOpacity={0.8}
         >
-
           {loading ? (
-
             <View style={styles.loadingRow}>
-
               <ActivityIndicator color="#FFFFFF" />
 
               <Text style={styles.buttonText}>
                 {text.loading}
               </Text>
-
             </View>
-
           ) : (
-
             <Text style={styles.buttonText}>
               {text.button}
             </Text>
-
           )}
-
         </TouchableOpacity>
-
 
         {/* 오류 메시지 */}
 
         {error !== "" && (
-
           <View style={styles.errorBox}>
-
             <Text style={styles.errorText}>
               {error}
             </Text>
-
           </View>
-
         )}
-
 
         {/* 추천 결과 */}
 
         <View style={styles.resultCard}>
-
           <View style={styles.resultHeader}>
-
             <Text style={styles.resultTitle}>
               {text.resultTitle}
             </Text>
@@ -429,60 +336,24 @@ export default function HomeScreen() {
                 AI
               </Text>
             </View>
-
           </View>
 
           <Text style={styles.resultSubtitle}>
             {text.resultSubtitle}
           </Text>
 
-
           {result !== "" ? (
-
-  <View style={styles.recommendationList}>
-    {recommendations.map((item, index) => (
-
-      <View key={index} style={styles.foodItem}>
-
-        <View style={styles.foodItemHeader}>
-          <Text style={styles.foodNumber}>
-            0{index + 1}
-          </Text>
-
-          <View style={styles.foodInfo}>
-            <Text style={styles.foodName}>
-              {item.name}
+            <Text style={styles.resultText}>
+              {result}
             </Text>
-
-            <Text style={styles.foodCategory}>
-              {item.category}
-            </Text>
-          </View>
-        </View>
-
-        <Text style={styles.foodReason}>
-          {item.reason}
-        </Text>
-
-      </View>
-
-    ))}
-  </View>
-
-) : (
-
+          ) : (
             !loading && (
-
               <Text style={styles.emptyText}>
                 {text.empty}
               </Text>
-
             )
-
           )}
-
         </View>
-
 
         {/* 하단 안내 */}
 
@@ -491,20 +362,15 @@ export default function HomeScreen() {
         </Text>
 
       </ScrollView>
-
     </KeyboardAvoidingView>
-
   );
-
 }
-
 
 // ========================================
 // 6. 디자인 스타일
 // ========================================
 
 const styles = StyleSheet.create({
-
   screen: {
     flex: 1,
     backgroundColor: "#F5F8F5",
@@ -556,7 +422,6 @@ const styles = StyleSheet.create({
     marginTop: 5,
   },
 
-
   // 언어 선택
 
   languageContainer: {
@@ -590,7 +455,6 @@ const styles = StyleSheet.create({
     color: "#245C43",
     fontWeight: "700",
   },
-
 
   // 입력 영역
 
@@ -644,7 +508,6 @@ const styles = StyleSheet.create({
     color: "#263C2E",
   },
 
-
   // 추천 버튼
 
   button: {
@@ -680,7 +543,6 @@ const styles = StyleSheet.create({
     gap: 10,
   },
 
-
   // 오류 메시지
 
   errorBox: {
@@ -697,7 +559,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 20,
   },
-
 
   // 추천 결과
 
@@ -755,7 +616,6 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
   },
 
-
   // 하단
 
   footer: {
@@ -764,51 +624,4 @@ const styles = StyleSheet.create({
     fontSize: 11,
     marginTop: 30,
   },
-
-  recommendationList: {
-  gap: 12,
-},
-
-foodItem: {
-  backgroundColor: "#F8FAF8",
-  borderWidth: 1,
-  borderColor: "#E6ECE7",
-  borderRadius: 15,
-  padding: 16,
-},
-
-foodItemHeader: {
-  flexDirection: "row",
-  alignItems: "center",
-  marginBottom: 10,
-},
-
-foodNumber: {
-  fontSize: 17,
-  fontWeight: "800",
-  color: "#8AA999",
-  marginRight: 13,
-},
-
-foodInfo: {
-  flex: 1,
-},
-
-foodName: {
-  fontSize: 16,
-  fontWeight: "700",
-  color: "#294B38",
-},
-
-foodCategory: {
-  fontSize: 11,
-  color: "#718579",
-  marginTop: 4,
-},
-
-foodReason: {
-  fontSize: 13,
-  color: "#59675D",
-  lineHeight: 21,
-},
 });
