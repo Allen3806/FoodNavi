@@ -5,6 +5,7 @@ from pydantic import BaseModel
 from openai import OpenAI
 from dotenv import load_dotenv
 import os
+import re
 
 load_dotenv()
 
@@ -116,7 +117,13 @@ Continue until 5 recommendations are provided.
             max_tokens=1000
         )
 
-        return response.choices[0].message.content.strip()
+        result = response.choices[0].message.content.strip()
+
+        # 마크다운 강조 표시 제거
+        result = re.sub(r"\*\*(.*?)\*\*", r"\1", result)
+        result = re.sub(r"\*(.*?)\*", r"\1", result)
+
+        return result
 
     except Exception as e:
         print(f"AI Error: {e}")
