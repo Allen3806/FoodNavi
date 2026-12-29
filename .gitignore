@@ -1,0 +1,24 @@
+
+# Python
+backend/venv/
+backend/__pycache__/
+backend/*.pyc
+
+# API keys and environment variables
+.env
+.env.*
+backend/.env
+backend/.env.*
+
+# Node.js
+frontend/foodnavi-app/node_modules/
+
+# Expo
+frontend/foodnavi-app/.expo/
+frontend/foodnavi-app/dist/
+
+# Editor
+.vscode/
+
+# Unrelated application
+/ATK HUB/
