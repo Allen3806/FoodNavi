@@ -17,7 +17,7 @@ import {
 // ========================================
 
 // PC 브라우저에서 테스트할 때
-const BACKEND_URL = "http://127.0.0.1:8000/recommend";
+const BACKEND_URL = "https://foodnavi-c3qa.onrender.com/recommend";
 
 // 스마트폰에서 테스트할 때는 위 주소 대신 아래 주소 사용
 // const BACKEND_URL = "http://192.168.2.113:8000/recommend";
